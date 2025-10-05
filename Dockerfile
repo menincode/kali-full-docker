@@ -42,13 +42,24 @@ RUN mkdir -p /opt/code-server && \
     curl -Ls https://api.github.com/repos/codercom/code-server/releases/latest | grep "browser_download_url.*linux" | cut -d ":" -f 2,3 | tr -d \"  | xargs curl -Ls | tar xz -C /opt/code-server --strip 1 && \
     echo 'export PATH=/opt/code-server:$PATH' >> /etc/profile
 
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+      virtualenvwrapper python3-virtualenv python3-venv && \
+    rm -rf /var/lib/apt/lists/*
+
+# Cấu hình cho mọi bash shell
+RUN mkdir -p /root/projects /root/.virtualenvs && \
+    echo 'export WORKON_HOME=$HOME/.virtualenvs' >> /etc/bash.bashrc && \
+    echo 'export PROJECT_HOME=$HOME/projects' >> /etc/bash.bashrc && \
+    echo 'source /usr/share/virtualenvwrapper/virtualenvwrapper.sh' >> /etc/bash.bashrc
+
 # virtualenv config
-RUN pip install virtualenvwrapper && \
-    echo 'export WORKON_HOME=$HOME/.virtualenvs' >> /etc/profile && \
-    echo 'export PROJECT_HOME=$HOME/projects' >> /etc/profile && mkdir /root/projects && \
-    echo 'export VIRTUALENVWRAPPER_SCRIPT=/usr/local/bin/virtualenvwrapper.sh' >> /etc/profile && \
-    bash /usr/local/bin/virtualenvwrapper.sh && \
-    echo 'source /usr/local/bin/virtualenvwrapper.sh' >> /etc/profile
+#RUN pip install virtualenvwrapper && \
+#    echo 'export WORKON_HOME=$HOME/.virtualenvs' >> /etc/profile && \
+#    echo 'export PROJECT_HOME=$HOME/projects' >> /etc/profile && mkdir /root/projects && \
+#    echo 'export VIRTUALENVWRAPPER_SCRIPT=/usr/local/bin/virtualenvwrapper.sh' >> /etc/profile && \
+#    bash /usr/local/bin/virtualenvwrapper.sh && \
+#    echo 'source /usr/local/bin/virtualenvwrapper.sh' >> /etc/profile
 
 # Tor refresh every 5 requests
 RUN echo MaxCircuitDirtiness 10 >> /etc/tor/torrc && \
